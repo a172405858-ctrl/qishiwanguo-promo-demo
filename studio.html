@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>骑士玩国 · H5 换图装修台</title>
+  <link rel="stylesheet" href="./css/h5.css?v=7" />
+  <link rel="stylesheet" href="./css/studio.css?v=7" />
+</head>
+<body class="studio-body">
+  <!-- 极简顶部导航条 -->
+  <header class="st-topbar">
+    <div class="st-brand">
+      <div class="st-brand-logo">🕹️</div>
+      <div class="st-brand-text">
+        <span class="st-brand-title">骑士玩国 · H5 换图装修台</span>
+        <span class="st-save-pill" id="saveStatus">已自动保存</span>
+      </div>
+    </div>
+
+    <div class="st-top-actions">
+      <div class="st-history-group">
+        <button type="button" class="st-btn st-btn--icon" id="btnUndo" title="撤销" disabled>↶</button>
+        <button type="button" class="st-btn st-btn--icon" id="btnRedo" title="重做" disabled>↷</button>
+      </div>
+
+      <button type="button" class="st-btn st-btn--ghost" id="btnSpecs">📐 切图尺寸</button>
+
+      <div class="st-dropdown" id="moreDropdown">
+        <button type="button" class="st-btn st-btn--ghost" id="btnMoreMenu">更多 ▾</button>
+        <div class="st-dropdown-menu" id="moreMenuPanel">
+          <button type="button" class="st-menu-item" id="btnExport">💾 导出上线配置（config.json）</button>
+          <button type="button" class="st-menu-item" id="btnImport">📂 导入已有配置包</button>
+          <div class="st-menu-sep"></div>
+          <button type="button" class="st-menu-item st-menu-item--danger" id="btnReset">🔄 恢复默认演示内容</button>
+        </div>
+      </div>
+      <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+
+      <a class="st-btn st-btn--primary" id="btnPreviewCustomer" href="./index.html" target="_blank" rel="noopener">📱 预览顾客页</a>
+    </div>
+  </header>
+
+  <!-- 简洁三栏：左内容/门店/换肤 | 中手机实时画面 | 右换图编辑 -->
+  <main class="st-workspace">
+    <!-- 左侧栏 -->
+    <aside class="st-left">
+      <div class="st-tabs st-tabs--3">
+        <button type="button" class="st-tab is-active" data-left-tab="layers">内容</button>
+        <button type="button" class="st-tab" data-left-tab="stores">门店</button>
+        <button type="button" class="st-tab" data-left-tab="theme">换肤</button>
+      </div>
+
+      <div class="st-left-pane is-active" id="paneLayers">
+        <div class="st-layer-list" id="layerList"></div>
+
+        <div class="st-egg-shortcut" id="btnSelectEgg">
+          <div class="st-egg-shortcut-left">
+            <span class="st-layer-icon">🎁</span>
+            <span class="st-layer-name">右下角领币彩蛋</span>
+          </div>
+          <label class="st-mini-switch" title="开启或关闭悬浮彩蛋">
+            <input type="checkbox" id="toggleEggQuick" />
+            <span></span>
+          </label>
+        </div>
+
+        <div class="st-add-wrap">
+          <button type="button" class="st-add-trigger" id="btnToggleAddMenu">+ 添加新栏目</button>
+          <div class="st-add-popover" id="addSectionPopover">
+            <div class="st-add-grid" id="addSectionGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-left-pane" id="paneStores">
+        <div id="storesInspector"></div>
+      </div>
+
+      <div class="st-left-pane" id="paneTheme">
+        <div id="themeInspector"></div>
+      </div>
+    </aside>
+
+    <!-- 中间手机实时预览舞台 -->
+    <section class="st-center">
+      <div class="st-stage-bar">
+        <div class="st-segmented" role="group" aria-label="预览模式">
+          <button type="button" class="st-seg-btn is-active" data-preview-mode="edit">点选编辑</button>
+          <button type="button" class="st-seg-btn" data-preview-mode="interact">真机体验</button>
+        </div>
+      </div>
+
+      <div class="st-phone-frame" id="phoneFrame" style="width:390px;">
+        <div class="st-wx-bar">
+          <span class="st-wx-time">15:08</span>
+          <span class="st-wx-title" id="wxNavTitle">骑士玩国 · 亲子电玩大促狂欢季</span>
+          <div class="st-wx-capsule" aria-hidden="true">
+            <span>•••</span>
+            <i></i>
+            <span>◎</span>
+          </div>
+        </div>
+
+        <div class="st-phone-scroll" id="phoneScroll">
+          <div id="phoneMount"></div>
+        </div>
+      </div>
+
+      <div class="st-stage-hint" id="stageHint">
+        点手机里任意板块即可在右侧换图 · 顶部可切换不同门店预览各自活动
+      </div>
+    </section>
+
+    <!-- 右侧属性与换图面板 -->
+    <aside class="st-right">
+      <div id="rightInspector"></div>
+    </aside>
+  </main>
+
+  <!-- 设计师切图尺寸规范弹窗 -->
+  <div class="st-modal-mask" id="specsModal">
+    <div class="st-modal" role="dialog" aria-modal="true" aria-label="设计师切图尺寸规范表">
+      <div class="st-modal-head">
+        <div>
+          <h3>📐 设计师切图尺寸表（750px 宽基准）</h3>
+          <p>一键复制清单发给设计师，按尺寸出图后直接上传即可</p>
+        </div>
+        <button type="button" class="st-btn st-btn--ghost" id="btnCloseSpecs">关闭</button>
+      </div>
+      <div class="st-specs-table-wrap" id="specsTableWrap"></div>
+      <div class="st-modal-foot">
+        <button type="button" class="st-btn st-btn--primary" id="btnCopySpecs">📋 一键复制清单发给设计师</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/studio.js?v=7"></script>
+</body>
+</html>

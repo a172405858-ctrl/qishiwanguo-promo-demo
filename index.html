@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>骑士玩国 · 亲子电玩大促狂欢季</title>
+  <link rel="stylesheet" href="./css/h5.css?v=7" />
+</head>
+<body class="h5-standalone">
+  <a id="studioShortcut" class="h5-studio-entry" href="./studio.html" style="display:none;">
+    <span>🎨</span>
+    <span>打开换图装修台</span>
+  </a>
+
+  <main class="h5-standalone-shell">
+    <div id="h5Root"></div>
+  </main>
+
+  <script type="module">
+    import { loadConfig, subscribeConfigUpdates } from './js/store.js';
+    import { H5Renderer } from './js/renderer.js';
+
+    const root = document.getElementById('h5Root');
+    const shortcut = document.getElementById('studioShortcut');
+
+    const params = new URLSearchParams(location.search);
+    const hideAdmin = params.get('pure') === '1' || params.get('wx') === '1';
+
+    // 永远统一单链接入口：默认打开展示全部门店活动，顾客可在页内一键轻点分店筛选
+    const renderer = new H5Renderer(root, {
+      contained: false,
+      editMode: false,
+      activeStoreId: 'all'
+    });
+
+    function applyConfig(cfg) {
+      renderer.render(cfg);
+      if (!hideAdmin && cfg?.global?.showStudioShortcut !== false) {
+        shortcut.style.display = 'inline-flex';
+      } else {
+        shortcut.style.display = 'none';
+      }
+    }
+
+    const initial = await loadConfig();
+    applyConfig(initial);
+
+    subscribeConfigUpdates((updated) => {
+      applyConfig(updated);
+    });
+  </script>
+</body>
+</html>

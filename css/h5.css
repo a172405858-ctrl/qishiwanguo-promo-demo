@@ -1,0 +1,2019 @@
+/* ==========================================================================
+   骑士玩国 · 电玩城大促交互 H5 样式引擎
+   面向小朋友与家长：明快、Q弹、大促氛围强、高可读性、设计师换图零干扰
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.h5-app {
+  --bg-page: #FFF8EE;
+  --bg-card: #FFFFFF;
+  --bg-soft: #FFF1DC;
+  --bg-nav: rgba(255, 250, 243, 0.92);
+  --primary: #FF5A2C;
+  --primary-dark: #E03E12;
+  --primary-grad: linear-gradient(135deg, #FF7A29 0%, #FF4747 100%);
+  --secondary: #1E90FF;
+  --accent: #FFB800;
+  --badge-hot: linear-gradient(135deg, #FF3B7F 0%, #FF6B35 100%);
+  --badge-new: linear-gradient(135deg, #00C2A8 0%, #1E90FF 100%);
+  --text-main: #241914;
+  --text-sub: #756257;
+  --text-muted: #A69386;
+  --border-soft: rgba(255, 112, 48, 0.14);
+  --shadow-card: 0 10px 26px -8px rgba(255, 98, 40, 0.16), 0 2px 6px rgba(36, 25, 20, 0.04);
+  --price-color: #FF3B30;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+  background-color: var(--bg-page);
+  background-size: 100% auto;
+  background-position: top center;
+  background-repeat: repeat-y;
+  color: var(--text-main);
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  overflow-x: clip;
+  padding-bottom: 48px;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.h5-app img {
+  display: block;
+  max-width: 100%;
+}
+
+/* 顶部与全页轻量粒子氛围层 */
+.h5-particles {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 520px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.h5-particle {
+  position: absolute;
+  bottom: -24px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: h5FloatUp var(--dur, 7s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.h5-particle--star {
+  width: var(--size, 14px);
+  height: var(--size, 14px);
+  background: var(--pcolor, #FFD43B);
+  clip-path: polygon(50% 0%, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0% 50%, 37% 36%);
+  filter: drop-shadow(0 0 6px rgba(255, 212, 59, 0.7));
+}
+
+.h5-particle--coin {
+  width: var(--size, 14px);
+  height: var(--size, 14px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFF4B8, #FFB800 65%, #E08200);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 2px 8px rgba(255, 184, 0, 0.45);
+}
+
+.h5-particle--confetti {
+  width: var(--size, 10px);
+  height: calc(var(--size, 10px) * 0.55);
+  border-radius: 3px;
+  background: var(--pcolor, #FF4F8B);
+}
+
+.h5-particle--bubble {
+  width: var(--size, 16px);
+  height: var(--size, 16px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.18));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+@keyframes h5FloatUp {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(var(--drift, 24px), -480px, 0) rotate(260deg) scale(1.05);
+    opacity: 0;
+  }
+}
+
+/* 通用按压 Q 弹反馈 */
+.h5-tap {
+  cursor: pointer;
+  transition: transform 0.22s var(--spring), box-shadow 0.22s ease;
+  user-select: none;
+}
+
+.h5-tap:active {
+  transform: scale(0.955);
+}
+
+@media (hover: hover) {
+  .h5-tap:hover {
+    transform: translateY(-2px);
+  }
+  .h5-tap:active {
+    transform: scale(0.96);
+  }
+}
+
+/* 通用入场渐显动效 */
+.h5-reveal {
+  opacity: 0;
+  transform: translateY(20px) scale(0.985);
+  transition: opacity 0.55s ease, transform 0.58s var(--spring);
+}
+
+.h5-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 装修工作台：点选高亮轮廓 */
+.h5-section-wrap {
+  position: relative;
+  transition: outline-color 0.2s ease;
+}
+
+.h5-app.is-edit-mode .h5-section-wrap {
+  cursor: pointer;
+}
+
+.h5-app.is-edit-mode .h5-section-wrap:hover::after {
+  content: attr(data-sec-label);
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 35;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.92);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+}
+
+.h5-app.is-edit-mode .h5-section-wrap:hover {
+  outline: 2px dashed rgba(37, 99, 235, 0.72);
+  outline-offset: -2px;
+}
+
+.h5-app.is-edit-mode .h5-section-wrap.is-selected {
+  outline: 2.5px solid #2563EB;
+  outline-offset: -2px;
+}
+
+.h5-app.is-edit-mode .h5-section-wrap.is-selected::after {
+  content: '编辑中 · ' attr(data-sec-label);
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 36;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #2563EB;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+
+/* ==========================================================================
+   1. 顶部主视觉区（Hero KV）
+   ========================================================================== */
+.h5-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--primary-grad);
+}
+
+.h5-hero-media {
+  position: relative;
+  width: 100%;
+  min-height: 330px;
+  overflow: hidden;
+}
+
+.h5-hero--pure .h5-hero-media {
+  min-height: 180px;
+}
+
+.h5-hero-img {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  object-fit: cover;
+  display: block;
+  animation: h5HeroBreath 11s ease-in-out infinite alternate;
+}
+
+.h5-hero--pure .h5-hero-img {
+  min-height: 0;
+  height: auto;
+  animation: none;
+}
+
+@keyframes h5HeroBreath {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.045); }
+}
+
+.h5-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 12, 10, 0.28) 0%,
+    rgba(20, 12, 10, 0.06) 36%,
+    rgba(20, 12, 10, 0.62) 78%,
+    rgba(20, 12, 10, 0.84) 100%
+  );
+  z-index: 2;
+}
+
+.h5-hero-content {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 16px 34px;
+  color: #fff;
+}
+
+.h5-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.h5-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.h5-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFE600;
+  box-shadow: 0 0 0 3px rgba(255, 230, 0, 0.35);
+  animation: h5PulseDot 1.6s ease-in-out infinite;
+}
+
+@keyframes h5PulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.7; }
+}
+
+.h5-hero-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.h5-hero-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.5px;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.38), 0 2px 0 rgba(255, 90, 44, 0.55);
+}
+
+.h5-hero-sub {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.h5-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+/* 倒计时翻转胶囊 */
+.h5-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(15, 12, 22, 0.56);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.h5-countdown--inline {
+  background: var(--bg-soft);
+  color: var(--primary-dark);
+  border: 1px solid var(--border-soft);
+  padding: 3px 7px;
+  gap: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.h5-cd-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #FFE15D 0%, #FFB800 100%);
+  color: #3A1D00;
+  font-weight: 800;
+  font-size: 11.5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.h5-countdown--inline .h5-cd-num {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: none;
+}
+
+.h5-hero-cta {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #FFE44D 0%, #FFB000 100%);
+  color: #462000;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(255, 176, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* 通用扫光微动效（强制裁切在按钮自身内部，严禁溢出全屏） */
+.h5-shimmer {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.h5-shimmer::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 45%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+  transform: skewX(-20deg);
+  animation: h5Shimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes h5Shimmer {
+  0%, 58% { left: -75%; }
+  100% { left: 140%; }
+}
+
+/* 底部嘉年华圆弧切割 */
+.h5-hero-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 20px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.h5-hero-wave svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 顶部播报滚动条 */
+.h5-ticker {
+  margin: -10px 14px 10px;
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.h5-ticker-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.h5-ticker-viewport {
+  flex: 1;
+  height: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.h5-ticker-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform 0.45s var(--spring), opacity 0.4s ease;
+}
+
+.h5-ticker-item.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.h5-ticker-item.is-leave {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+/* ==========================================================================
+   2. 吸顶楼层导航栏
+   ========================================================================== */
+.h5-sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg-nav);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-soft);
+  padding: 9px 12px;
+  transition: box-shadow 0.25s ease;
+}
+
+.h5-sticky-nav.is-stuck {
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.14);
+}
+
+.h5-sticky-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.h5-sticky-track::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-nav-pill {
+  flex-shrink: 0;
+  border: none;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.28s var(--spring);
+}
+
+.h5-nav-pill.is-active {
+  background: var(--primary-grad);
+  color: #fff;
+  transform: scale(1.05);
+  box-shadow: 0 5px 14px -4px rgba(255, 90, 44, 0.55);
+}
+
+/* ==========================================================================
+   3. 快捷入口金刚区（Quick Nav）
+   ========================================================================== */
+.h5-block {
+  padding: 14px 14px 4px;
+}
+
+.h5-quicknav-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 14px 10px 12px;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  gap: 8px;
+}
+
+.h5-qn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 4px 2px;
+  border-radius: 14px;
+}
+
+.h5-qn-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 8px 16px -6px var(--icon-shadow, rgba(255, 90, 44, 0.45));
+  position: relative;
+}
+
+.h5-qn-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.h5-qn-icon svg {
+  width: 26px;
+  height: 26px;
+  color: #fff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.16));
+}
+
+.h5-qn-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.h5-qn-sub {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--primary);
+}
+
+/* ==========================================================================
+   4. 通用楼层标题头（支持设计师上传艺术字横幅图替换！）
+   ========================================================================== */
+.h5-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.h5-sec-head-art {
+  width: 100%;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.h5-sec-head-art img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.h5-sec-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.h5-sec-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.2;
+}
+
+.h5-sec-pill-bar {
+  width: 6px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--primary-grad);
+  display: inline-block;
+  box-shadow: 0 2px 8px rgba(255, 90, 44, 0.4);
+}
+
+.h5-sec-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-sub);
+  padding-left: 13px;
+}
+
+/* ==========================================================================
+   5. 限时打折 / 爆款特惠栏（双列 / 单列横卡 / 横滑货架 + 纯图模式）
+   ========================================================================== */
+.h5-deals-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.h5-deals-list-1 {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.h5-deals-scroll-x {
+  display: flex;
+  gap: 11px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+
+.h5-deals-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-deals-scroll-x .h5-deal-card {
+  flex: 0 0 64%;
+  scroll-snap-align: start;
+}
+
+.h5-deal-card {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.h5-deals-list-1 .h5-deal-card:not(.h5-card--pure) {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.h5-deal-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+
+.h5-deals-list-1 .h5-deal-card:not(.h5-card--pure) .h5-deal-media {
+  width: 122px;
+  flex-shrink: 0;
+  aspect-ratio: auto;
+}
+
+.h5-deal-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.h5-deal-card:hover .h5-deal-media img {
+  transform: scale(1.05);
+}
+
+.h5-card--pure .h5-deal-media {
+  aspect-ratio: auto;
+}
+
+.h5-card--pure .h5-deal-media img {
+  height: auto;
+  width: 100%;
+  object-fit: cover;
+}
+
+.h5-ribbon-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--badge-hot);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(255, 59, 127, 0.36);
+  animation: h5BadgePulse 2.4s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes h5BadgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.h5-corner-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgba(20, 16, 26, 0.65);
+  backdrop-filter: blur(6px);
+  color: #FFE45E;
+  font-size: 10px;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.h5-deal-body {
+  padding: 10px 11px 11px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.h5-deal-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.h5-deal-sub {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-sub);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.h5-deal-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.h5-price-group {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.h5-price-now {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--price-color);
+  line-height: 1;
+}
+
+.h5-price-now small {
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-right: 1px;
+}
+
+.h5-price-orig {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.h5-btn-mini {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: none;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px -2px rgba(255, 90, 44, 0.45);
+}
+
+/* ==========================================================================
+   6. 门店上新展台（3D 横滑轮播 / 双列 / 大画报）
+   ========================================================================== */
+.h5-arrivals-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
+}
+
+.h5-arrivals-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-arrivals-carousel .h5-arrival-card {
+  flex: 0 0 82%;
+  scroll-snap-align: center;
+}
+
+.h5-arrivals-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.h5-arrivals-wide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.h5-arrival-card {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.h5-arrival-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+
+.h5-card--pure .h5-arrival-media {
+  aspect-ratio: auto;
+}
+
+.h5-arrival-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.h5-card--pure .h5-arrival-media img {
+  height: auto;
+}
+
+.h5-arrival-card:hover .h5-arrival-media img {
+  transform: scale(1.05);
+}
+
+.h5-new-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--badge-new);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 194, 168, 0.35);
+  overflow: hidden;
+}
+
+.h5-arrival-body {
+  padding: 12px 13px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.h5-arrival-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.h5-arrival-title {
+  margin: 0 0 3px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-arrival-sub {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-sub);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.h5-arrival-meta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.h5-arrival-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.h5-carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.h5-carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-soft);
+  transition: all 0.25s ease;
+}
+
+.h5-carousel-dot.is-active {
+  width: 18px;
+  background: var(--primary);
+}
+
+/* ==========================================================================
+   7. 游戏币阶梯套餐栏（电玩城高转化刚需）
+   ========================================================================== */
+.h5-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  align-items: stretch;
+  padding-top: 10px;
+}
+
+.h5-tier-card {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: 18px;
+  padding: 15px 8px 12px;
+  border: 1.5px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.h5-tier-card.is-recommended {
+  border: 2px solid var(--accent);
+  background: linear-gradient(180deg, rgba(255, 212, 59, 0.16) 0%, var(--bg-card) 48%);
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px -8px rgba(255, 168, 0, 0.36);
+}
+
+.h5-tier-card.h5-card--pure {
+  padding: 0;
+  overflow: hidden;
+  border-width: 1px;
+}
+
+.h5-tier-card.h5-card--pure img {
+  width: 100%;
+  height: auto;
+}
+
+.h5-tier-crown {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--badge-hot);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(255, 59, 127, 0.35);
+}
+
+.h5-tier-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.h5-tier-coins {
+  font-size: 23px;
+  font-weight: 900;
+  color: var(--text-main);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.h5-tier-coins span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+  margin-left: 1px;
+}
+
+.h5-tier-unit {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--primary);
+}
+
+.h5-tier-price {
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.h5-tier-price strong {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--price-color);
+  line-height: 1.1;
+}
+
+.h5-tier-price s {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.h5-tier-btn {
+  width: 100%;
+  border: none;
+  padding: 6px 4px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  position: relative;
+  overflow: hidden;
+}
+
+.h5-tier-card.is-recommended .h5-tier-btn {
+  background: var(--primary-grad);
+  color: #fff;
+  box-shadow: 0 5px 12px -2px rgba(255, 90, 44, 0.5);
+}
+
+/* ==========================================================================
+   8. 自由活动海报 / 拼图通栏（单图 / 双图 / 左一右二）
+   ========================================================================== */
+.h5-banner-single {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.h5-banner-double {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.h5-banner-collage {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  grid-template-rows: repeat(2, minmax(96px, auto));
+  gap: 9px;
+}
+
+.h5-banner-collage .h5-banner-tile:first-child {
+  grid-row: 1 / span 2;
+}
+
+.h5-banner-tile {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.h5-banner-tile img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.h5-banner-double .h5-banner-tile img,
+.h5-banner-collage .h5-banner-tile img {
+  height: 100%;
+  min-height: 110px;
+}
+
+.h5-banner-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 26px 14px 12px;
+  background: linear-gradient(180deg, transparent 0%, rgba(16, 12, 22, 0.78) 100%);
+  color: #fff;
+}
+
+.h5-banner-overlay h4 {
+  margin: 0 0 2px;
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.h5-banner-overlay p {
+  margin: 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* ==========================================================================
+   9. 门店信息底栏
+   ========================================================================== */
+.h5-store-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.h5-store-photo {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+}
+
+.h5-store-body {
+  padding: 15px 15px 16px;
+}
+
+.h5-store-name {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.h5-store-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--border-soft);
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+
+.h5-store-row:last-of-type {
+  border-bottom: none;
+}
+
+.h5-store-action {
+  flex-shrink: 0;
+  border: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.h5-store-notice {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  font-size: 11.5px;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+
+.h5-footer-brand {
+  text-align: center;
+  padding: 18px 16px 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   10. 右下角悬浮福利彩蛋
+   ========================================================================== */
+.h5-floating-egg {
+  position: fixed;
+  right: max(14px, calc(50% - 226px));
+  bottom: 24px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  animation: h5EggBob 2.6s ease-in-out infinite;
+  user-select: none;
+}
+
+/* 在装修工作台手机模拟框内改为容器内定位 */
+.h5-app.is-contained .h5-floating-egg {
+  position: sticky;
+  margin-left: auto;
+  margin-right: 12px;
+  bottom: 18px;
+  width: 72px;
+  right: auto;
+}
+
+@keyframes h5EggBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(-4deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-4px) rotate(4deg); }
+}
+
+.h5-egg-visual {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #FFE44D 0%, #FF6B2B 100%);
+  border: 2.5px solid #fff;
+  box-shadow: 0 10px 22px rgba(255, 90, 44, 0.45);
+  overflow: hidden;
+}
+
+.h5-egg-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.h5-egg-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  border: 1.5px solid #fff;
+  box-shadow: 0 4px 10px rgba(255, 71, 71, 0.35);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   11. 详情弹窗 / 彩蛋弹窗 / 撒花画布 / Toast
+   ========================================================================== */
+.h5-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(14, 12, 22, 0.64);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.h5-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.h5-modal-card {
+  width: 100%;
+  max-width: 370px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  transform: scale(0.86) translateY(20px);
+  transition: transform 0.34s var(--spring);
+  position: relative;
+}
+
+.h5-modal-backdrop.is-open .h5-modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.h5-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.h5-modal-media {
+  width: 100%;
+  max-height: 290px;
+  overflow: hidden;
+  background: var(--bg-soft);
+}
+
+.h5-modal-media img {
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+  object-fit: cover;
+}
+
+.h5-modal-body {
+  padding: 16px 18px 20px;
+}
+
+.h5-modal-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.h5-modal-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.h5-modal-pill--soft {
+  background: var(--bg-soft);
+  color: var(--primary);
+}
+
+.h5-modal-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.h5-modal-sub {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.h5-modal-price-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.h5-modal-price-box strong {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--price-color);
+}
+
+.h5-modal-price-box s {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.h5-coupon-ticket {
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  border: 1.5px dashed var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.h5-coupon-code-label {
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
+.h5-coupon-code {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--primary);
+  letter-spacing: 1.2px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.h5-copy-btn {
+  border: none;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -3px rgba(255, 90, 44, 0.5);
+}
+
+.h5-modal-rules {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.08);
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.55;
+}
+
+.h5-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.h5-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 130;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(24, 24, 34, 0.92);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.3s var(--spring);
+  white-space: nowrap;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-toast.is-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 独立顾客端 PC 桌面居中外壳 */
+body.h5-standalone {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 20% 10%, #FFEBD6 0%, #F4EFEA 55%, #E8E3DC 100%);
+  display: flex;
+  justify-content: center;
+}
+
+.h5-standalone-shell {
+  width: 100%;
+  max-width: 460px;
+  min-height: 100vh;
+  position: relative;
+  box-shadow: 0 24px 70px rgba(32, 20, 10, 0.14);
+}
+
+.h5-studio-entry {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: rgba(24, 24, 36, 0.88);
+  color: #fff;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  transition: transform 0.22s var(--spring), background 0.2s ease;
+}
+
+.h5-studio-entry:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: #2563EB;
+}
+
+@media (max-width: 520px) {
+  body.h5-standalone {
+    background: var(--bg-page, #FFF8EE);
+  }
+  .h5-standalone-shell {
+    max-width: 100%;
+    box-shadow: none;
+  }
+  .h5-floating-egg {
+    right: 14px;
+  }
+  .h5-studio-entry {
+    top: 10px;
+    right: 10px;
+    padding: 6px 11px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h5-particle,
+  .h5-hero-img,
+  .h5-floating-egg,
+  .h5-shimmer::before,
+  .h5-ribbon-badge {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   12. 快捷入口点入的「专属大图专区（分会场二级视图）」
+   ========================================================================== */
+.h5-subpage {
+  min-height: 100%;
+}
+
+.h5-subpage.is-entering {
+  animation: h5SubpageSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes h5SubpageSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.h5-sub-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 34;
+  background: var(--bg-nav);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-soft);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.12);
+}
+
+.h5-sub-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 8px;
+}
+
+.h5-sub-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: none;
+  padding: 5px 11px 5px 8px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.h5-sub-topbar-title {
+  flex: 1;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-sub-topbar-spacer {
+  width: 68px;
+  flex-shrink: 0;
+}
+
+.h5-sub-tabs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 0 12px 9px;
+  scrollbar-width: none;
+}
+
+.h5-sub-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-sub-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--primary-grad);
+}
+
+.h5-sub-hero-img {
+  width: 100%;
+  height: auto;
+  min-height: 195px;
+  max-height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.h5-sub-hero--pure .h5-sub-hero-img {
+  min-height: 0;
+  max-height: none;
+}
+
+.h5-sub-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 12, 22, 0.14) 0%, rgba(16, 12, 22, 0.72) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 16px 22px;
+  color: #fff;
+  gap: 5px;
+}
+
+.h5-sub-hero-badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-grad);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.h5-sub-hero-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+.h5-sub-hero-sub {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.h5-sub-zone-block {
+  position: relative;
+}
+
+.h5-sub-price-pill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(20, 16, 26, 0.78);
+  backdrop-filter: blur(6px);
+  color: #FFE44D;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  z-index: 2;
+}
+
+.h5-sub-empty {
+  margin: 18px 14px;
+  padding: 32px 18px;
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--border-soft);
+  background: var(--bg-card);
+  text-align: center;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+
+.h5-sub-bottom-bar {
+  padding: 18px 14px 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.h5-sub-return-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  border: none;
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-grad);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 8px 18px -4px rgba(255, 90, 44, 0.48);
+  cursor: pointer;
+}
+
+/* 装修模式：子页面大图区块点选高亮 */
+.h5-app.is-edit-mode .h5-sub-zone-block {
+  cursor: pointer;
+}
+
+.h5-app.is-edit-mode .h5-sub-zone-block:hover {
+  outline: 2px dashed rgba(37, 99, 235, 0.75);
+  outline-offset: -2px;
+}
+
+.h5-app.is-edit-mode .h5-sub-zone-block.is-selected {
+  outline: 2.5px solid #2563EB;
+  outline-offset: -2px;
+}
+
+.h5-app.is-edit-mode .h5-sub-zone-block.is-selected::after {
+  content: '编辑中';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 32;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #2563EB;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   13. 轻量连锁门店筛选条与卡片适用门店标签（统一单链接，零弹窗打扰）
+   ========================================================================== */
+.h5-store-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: relative;
+  z-index: 25;
+}
+
+.h5-store-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-store-strip-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.h5-store-pill {
+  flex-shrink: 0;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s var(--spring);
+}
+
+.h5-store-pill.is-active {
+  background: var(--primary-grad);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px -3px rgba(255, 90, 44, 0.45);
+}
+
+.h5-store-subtag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* 商品/上新/海报卡片右上角：适用门店角标 */
+.h5-store-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  max-width: 66%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h5-store-tag--exclusive {
+  background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+}
+
+/* 弹窗里的适用门店提示条 */
+.h5-modal-store-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* 装修模式：当前门店下已过滤的提示占位 */
+.h5-store-filtered-hint {
+  padding: 14px 12px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--border-soft);
+  background: var(--bg-card);
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 全部门店模式下底部的连锁门店清单卡片 */
+.h5-chain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.h5-chain-item {
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.h5-chain-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.h5-chain-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.h5-chain-addr {
+  font-size: 11px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
